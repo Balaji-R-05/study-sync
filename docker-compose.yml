@@ -1,0 +1,40 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: studysync-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: studysync_admin
+      MONGO_INITDB_ROOT_PASSWORD: studysync_secret_2024
+      MONGO_INITDB_DATABASE: studysync
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - studysync-net
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: studysync-mongo-ui
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: studysync_admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: studysync_secret_2024
+      ME_CONFIG_MONGODB_URL: mongodb://studysync_admin:studysync_secret_2024@mongodb:27017/
+      ME_CONFIG_BASICAUTH: false
+    ports:
+      - "8081:8081"
+    networks:
+      - studysync-net
+
+volumes:
+  mongo_data:
+    driver: local
+
+networks:
+  studysync-net:
+    driver: bridge
