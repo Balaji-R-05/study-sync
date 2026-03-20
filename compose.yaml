@@ -15,6 +15,33 @@ services:
     networks:
       - studysync-net
 
+  server:
+    build: ./server
+    container_name: studysync-api
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://studysync_user:studysync_user_pass@mongodb:27017/studysync
+    env_file:
+      - ./server/.env
+    networks:
+      - studysync-net
+
+  client:
+    build: ./client
+    container_name: studysync-ui
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "80:80"
+    networks:
+      - studysync-net
+
   mongo-express:
     image: mongo-express:1.0.2
     container_name: studysync-mongo-ui
